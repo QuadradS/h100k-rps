@@ -1,0 +1,11 @@
+[package]
+name = "h100k-rps"
+description = "A high-throughput asynchronous TCP processing engine."
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+async-trait = "0.1.92"
+dotenvy = "0.15.7"
+tokio = { version = "1.53.3", features = ["full"] }
