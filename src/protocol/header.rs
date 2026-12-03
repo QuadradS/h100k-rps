@@ -10,7 +10,7 @@ pub struct Header {
 }
 
 impl Header {
-    pub const SIZE: usize = 6;
+    pub const SIZE: usize = 14;
 
     pub fn encode(&self) -> [u8; Self::SIZE] {
         let mut bytes = [0; Self::SIZE];
