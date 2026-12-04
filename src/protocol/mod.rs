@@ -1,4 +1,4 @@
-mod header;
-mod message;
-mod message_type;
-mod errors;
+pub mod header;
+pub mod message;
+pub mod message_type;
+pub mod errors;

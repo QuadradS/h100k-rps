@@ -19,6 +19,9 @@ use monitoring::run_banner;
 
 mod protocol;
 
+mod handle_connection;
+use handle_connection::handle_connection;
+
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
     if let Err(e) = dotenv() {
@@ -42,34 +45,23 @@ async fn main() -> std::io::Result<()> {
         let (mut socket, _) = listener.accept().await?;
 
         let metrics = Arc::clone(&metrics);
-        let processor = Arc::clone(&processor);
         let config = Arc::clone(&config);
 
         metrics.active_connections.fetch_add(1, Relaxed);
         metrics.total_connections.fetch_add(1, Relaxed);
 
+        let processor = Arc::clone(&processor);
+        let read_buffer_size = config.buffer_size;
+
         tokio::spawn(async move {
-            let mut buffer = vec![0u8; config.buffer_size];
-
-            loop {
-                match socket.read(&mut buffer).await {
-                    Ok(0) => break,
-                    Ok(n) => {
-                        if let Err(e) = processor.process(&buffer[..n]).await {
-                            eprintln!("Processor error: {}", e);
-                            break;
-                        }
-
-                        metrics.received_bytes.fetch_add(n as u64, Relaxed);
-                    }
-                    Err(e) => {
-                        eprintln!("Socket error: {}", e);
-                        break;
-                    }
-                }
-            }
+            let result= handle_connection(&mut socket, read_buffer_size, processor.as_ref(), &metrics)
+                    .await;
 
             metrics.active_connections.fetch_sub(1, Relaxed);
+
+            if let Err(error) = result {
+                eprintln!("Connection error: {error}");
+            }
         });
     }
 }
