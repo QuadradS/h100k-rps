@@ -15,7 +15,7 @@ fn request_receives_ack_with_same_id() -> io::Result<()> {
         let payload = b"hello1";
 
         let mut request = Vec::new();
-        request.extend_from_slice(&[1, 1]); // версия 1, тип Request
+        request.extend_from_slice(&[1, 1]);
         request.extend_from_slice(&request_id.to_be_bytes());
         request.extend_from_slice(&(payload.len() as u32).to_be_bytes());
         request.extend_from_slice(payload);
